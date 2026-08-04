@@ -1,0 +1,12 @@
+.login-layout {
+    box-sizing: border-box;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+    background: #f3f4f6;
+}
+
+.login-layout__content {
+    width: min(100%, 26rem);
+}

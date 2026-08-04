@@ -1,0 +1,15 @@
+@page "/forbidden"
+@using Microsoft.AspNetCore.Authorization
+@attribute [AllowAnonymous]
+
+<PageTitle>アクセス拒否</PageTitle>
+
+<h1>アクセスできません</h1>
+
+<p>
+    このページを表示する権限がありません。
+</p>
+
+<a href="/">
+    トップページへ戻る
+</a>

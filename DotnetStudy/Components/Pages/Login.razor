@@ -1,0 +1,79 @@
+@page "/login"
+@layout Layout.LoginLayout
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Forms
+@attribute [AllowAnonymous]
+
+<PageTitle>ログイン</PageTitle>
+
+<section class="login-card"
+         aria-labelledby="login-title">
+
+    <h1 id="login-title">
+        ログイン
+    </h1>
+
+    @if (Error == "invalid")
+    {
+        <div class="login-error"
+             role="alert">
+            ユーザー名またはパスワードが正しくありません。
+        </div>
+    }
+
+    <form class="login-form"
+          method="post"
+          action="/auth/login">
+
+        <AntiforgeryToken />
+
+        <input type="hidden"
+               name="ReturnUrl"
+               value="@ReturnUrl" />
+
+        <div class="form-field">
+            <label for="user-name">
+                ユーザー名
+            </label>
+
+            <input id="user-name"
+                   name="UserName"
+                   type="text"
+                   autocomplete="username"
+                   required
+                   autofocus />
+        </div>
+
+        <div class="form-field">
+            <label for="password">
+                パスワード
+            </label>
+
+            <input id="password"
+                   name="Password"
+                   type="password"
+                   autocomplete="current-password"
+                   required />
+        </div>
+
+        <label class="remember-me">
+            <input name="RememberMe"
+                   type="checkbox"
+                   value="true" />
+
+            <span>ログイン状態を保持する</span>
+        </label>
+
+        <button type="submit">
+            ログイン
+        </button>
+    </form>
+</section>
+
+@code {
+    [SupplyParameterFromQuery(Name = "returnUrl")]
+    private string? ReturnUrl { get; set; }
+
+    [SupplyParameterFromQuery(Name = "error")]
+    private string? Error { get; set; }
+}

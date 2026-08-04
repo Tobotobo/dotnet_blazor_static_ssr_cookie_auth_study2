@@ -1,0 +1,31 @@
+@page "/secure"
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Forms
+@attribute [Authorize]
+
+<PageTitle>認証済みページ</PageTitle>
+
+<h1>認証済みページ</h1>
+
+<AuthorizeView>
+    <Authorized Context="authenticationState">
+        <p>
+            ログインユーザー:
+            @authenticationState.User.Identity?.Name
+        </p>
+
+        <p>
+            Adminロール:
+            @authenticationState.User.IsInRole("Admin")
+        </p>
+
+        <form method="post" action="/auth/logout">
+            <AntiforgeryToken />
+
+            <button type="submit">
+                ログアウト
+            </button>
+        </form>
+    </Authorized>
+</AuthorizeView>
