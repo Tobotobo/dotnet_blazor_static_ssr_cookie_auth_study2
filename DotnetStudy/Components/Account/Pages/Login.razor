@@ -1,0 +1,155 @@
+@page "/Account/Login"
+
+@layout Layout.LoginLayout
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Forms
+@attribute [AllowAnonymous]
+
+<PageTitle>ログイン</PageTitle>
+
+<section class="login-card"
+         aria-labelledby="login-title">
+
+    <h1 id="login-title">
+        ログイン
+    </h1>
+
+    @if (Error == "invalid")
+    {
+        <div class="login-error"
+             role="alert">
+            ユーザー名またはパスワードが正しくありません。
+        </div>
+    }
+
+    @* <EditForm EditContext="editContext" method="post" OnSubmit="LoginUser" FormName="login"> *@
+
+    <form class="login-form"
+          method="post"
+          action="/Account/LoginEx">
+
+        <AntiforgeryToken />
+
+        <input type="hidden"
+               name="ReturnUrl"
+               value="@ReturnUrl" />
+
+        <div class="form-field">
+            <label for="user-name">
+                ユーザー名
+            </label>
+
+            <input id="user-name"
+                   name="UserName"
+                   type="text"
+                   autocomplete="username"
+                   required
+                   autofocus />
+        </div>
+
+        <div class="form-field">
+            <label for="password">
+                パスワード
+            </label>
+
+            <input id="password"
+                   name="Password"
+                   type="password"
+                   autocomplete="current-password"
+                   required />
+        </div>
+
+        <label class="remember-me">
+            <input name="RememberMe"
+                   type="checkbox"
+                   value="true" />
+
+            <span>ログイン状態を保持する</span>
+        </label>
+
+        <button type="submit">
+            ログイン
+        </button>
+    </form>
+    @* </EditForm> *@
+</section>
+
+@code {
+    @* private EditContext editContext = default!; *@
+
+    [SupplyParameterFromForm]
+    private InputModel Input { get; set; } = default!;
+
+    @* [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; } *@
+
+    [SupplyParameterFromQuery(Name = "returnUrl")]
+    private string? ReturnUrl { get; set; }
+
+    [SupplyParameterFromQuery(Name = "error")]
+    private string? Error { get; set; }
+
+    public async Task LoginUser()
+    {
+        @* if (!string.IsNullOrEmpty(Input.Passkey?.Error))
+        {
+            errorMessage = $"Error: {Input.Passkey.Error}";
+            return;
+        }
+
+        SignInResult result;
+        if (!string.IsNullOrEmpty(Input.Passkey?.CredentialJson))
+        {
+            // When performing passkey sign-in, don't perform form validation.
+            result = await SignInManager.PasskeySignInAsync(Input.Passkey.CredentialJson);
+        }
+        else
+        {
+            // If doing a password sign-in, validate the form.
+            if (!editContext.Validate())
+            {
+                return;
+            }
+
+            // This doesn't count login failures towards account lockout
+            // To enable password failures to trigger account lockout, set lockoutOnFailure: true
+            result = await SignInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
+        }
+
+        if (result.Succeeded)
+        {
+            Logger.LogInformation("User logged in.");
+            RedirectManager.RedirectTo(ReturnUrl);
+        }
+        else if (result.RequiresTwoFactor)
+        {
+            RedirectManager.RedirectTo(
+                "Account/LoginWith2fa",
+                new() { ["returnUrl"] = ReturnUrl, ["rememberMe"] = Input.RememberMe });
+        }
+        else if (result.IsLockedOut)
+        {
+            Logger.LogWarning("User account locked out.");
+            RedirectManager.RedirectTo("Account/Lockout");
+        }
+        else
+        {
+            errorMessage = "Error: Invalid login attempt.";
+        } *@
+    }
+
+    private sealed class InputModel
+    {
+        [Required]
+        [EmailAddress]
+        public string Email { get; set; } = "";
+
+        [Required]
+        [DataType(DataType.Password)]
+        public string Password { get; set; } = "";
+
+        [Display(Name = "Remember me?")]
+        public bool RememberMe { get; set; }
+    }
+}

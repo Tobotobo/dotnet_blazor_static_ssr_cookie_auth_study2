@@ -2,7 +2,6 @@
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.AspNetCore.Components.Forms
-@attribute [Authorize]
 
 <PageTitle>認証済みページ</PageTitle>
 
@@ -20,7 +19,7 @@
             @authenticationState.User.IsInRole("Admin")
         </p>
 
-        <form method="post" action="/auth/logout">
+        <form method="post" action="/Account/Logout">
             <AntiforgeryToken />
 
             <button type="submit">

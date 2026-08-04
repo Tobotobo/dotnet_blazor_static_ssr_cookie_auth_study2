@@ -1,0 +1,52 @@
+@page "/counter"
+
+<h1>Counter</h1>
+
+<p>Current count: @_counterFormModel.CurrentCount</p>
+
+<EditForm method="post"
+          FormName="counter"
+          Model="_counterFormModel"
+          OnSubmit="@UpdateCount"
+          Enhance="true">
+
+    <input type="hidden" name="@nameof(CounterFormModel.CurrentCount)" value="@_counterFormModel.CurrentCount" />
+
+    <button style="width: 50px; height: 30px;" type="submit" name="@nameof(CounterFormModel.Action)" value="@CounterFormAction.Decrement">-</button>
+    <button style="width: 50px; height: 30px;" type="submit" name="@nameof(CounterFormModel.Action)" value="@CounterFormAction.Increment">+</button>
+</EditForm>
+
+@code {
+    [SupplyParameterFromForm(FormName = "counter", Name = "")]
+    private CounterFormModel _counterFormModel { get; set; } = default!;
+
+    protected override void OnInitialized()
+    {
+        _counterFormModel ??= new CounterFormModel();
+    }
+
+    private void UpdateCount()
+    {
+        _counterFormModel.CurrentCount = _counterFormModel.Action switch
+        {
+            CounterFormAction.Increment => _counterFormModel.CurrentCount + 1,
+            CounterFormAction.Decrement => _counterFormModel.CurrentCount - 1,
+            _ => _counterFormModel.CurrentCount
+        };
+
+        _counterFormModel.Action = null;
+    }
+
+    private sealed class CounterFormModel
+    {
+        public int CurrentCount { get; set; }
+
+        public CounterFormAction? Action { get; set; }
+    }
+
+    private enum CounterFormAction
+    {
+        Increment,
+        Decrement
+    }
+}
